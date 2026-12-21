@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Developing for Raspberry Pico 2 in Zed using Podman devcontainer - Jozef Sukovsky</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+<meta name="description" content="Using Podman devcontainer to write code for Raspberry Pico 2" />
+<meta name="twitter:card" content="Using Podman devcontainer to write code for Raspberry Pico 2" />
+<meta
+  name="twitter:creator"
+  content="@jozefsukovsky"
+/>
+<meta property="og:url" content="https://sukovsky.com/posts/9-developing-for-pico-2-in-zed-using-podman-devcontainer/" />
+<meta property="og:title" content="Developing for Raspberry Pico 2 in Zed using Podman devcontainer" />
+<meta property="og:description" content="Using Podman devcontainer to write code for Raspberry Pico 2" />
+
+<meta property="article:author" content="Jozef Sukovský" />
+<meta name="author" content="Jozef Sukovský" />
+<meta property="article:tag" content="rust" /><meta property="article:tag" content="probe-rs" /><meta property="article:tag" content="embassy-rs" /><meta property="article:tag" content="podman" /><meta property="article:tag" content="devcontainer" /><meta property="article:tag" content="rapsberry" /><meta property="article:tag" content="pico" /><meta property="article:tag" content="zed" />
+  <link
+    rel="stylesheet"
+    type="text/css"
+    media="screen"
+    href="https://sukovsky.com/css/normalize.css"
+  />
+  <link
+    rel="stylesheet"
+    type="text/css"
+    media="screen"
+    href="https://sukovsky.com/css/syntax.css"
+  />
+  <link
+    rel="stylesheet"
+    type="text/css"
+    media="screen"
+    href="https://sukovsky.com/css/cyberton.css"
+  />
+</head>
+<body><div class="grad-divider">
+<header>
+<div id="header" class="container">
+    <div class="branding">
+        <h1 class="site-title"><a href="https://sukovsky.com/">Jozef Sukovsky</a></h1>
+        <div class="site-copy">
+            My personal blog. Read it, now!
+            </div>
+    </div>
+    <input type="checkbox" id="res-nav">
+    <label for="res-nav"><div></div><div></div><div></div></label>
+    <nav id="main-nav">
+        <ul>
+            <li>
+				<a href="/">Home</a>
+			</li>
+			<li class="active">
+				<a href="/posts">Posts</a>
+			</li>
+			<li>
+				<a href="/about/">About</a>
+			</li>
+			<li>
+				<a href="/tags">Tags</a>
+			</li>
+			</ul>
+    </nav>
+</div>
+</header><div id="content">
+<main>
+  <div id="content" class="container">
+    <article>
+      <header>
+        <time datetime="2026-12-21 12:00:00 &#43;0000 &#43;0000"
+          >21 Dec 26 12:00 UTC</time
+        ><h1>
+          <a href="/posts/9-developing-for-pico-2-in-zed-using-podman-devcontainer/"
+            >Developing for Raspberry Pico 2 in Zed using Podman devcontainer</a
+          >
+        </h1><address>By <span rel="author">Jozef Sukovský</span></address></header>
+      <section><h2 id="intro">Intro</h2>
+<p>This is a short article about using Podman driven devcontainer to write embassy-rs apps for Raspberry Pico 2. The motivation behind is a bit bitter taste of all the supply-chain attacks happening in recent months. No rocket science is involved and it was easier than I expected.</p>
+<p>At the end, we will have a rootless Podman container being used as a devcontainer in Zed editor and accessible Raspberry Pi Debug Probe inside the container itself.</p>
+<h2 id="prerequisities">Prerequisities</h2>
+<p>The setup will be using <code>Raspberry Pi Debug Probe</code> and <code>Raspberry Pico 2</code> of any sort (2W, 2H, whatever) or <code>Pico</code> (which I don&rsquo;t own). So it is expected we can already use this HW with <code>probe-rs</code>, <code>picotool</code> and work with them.</p>
+<p>In addition, on Ubuntu machine we need to install Podman and Podman Compose, just by <code>sudo apt install podman podman-compose</code>. That should be it.</p>
+<h2 id="setup">Setup</h2>
+<p>Let&rsquo;s assume we have a fresh directory/project workspace</p>
+<h3 id="containerfile">Containerfile</h3>
+<p>For the container, we define the basics in a <code>Containerfile</code>.</p>
+<p>We want to work with <code>embassy-rs</code>, hence picking the <code>rust:latest</code> is the natural choice. Then we add the <code>/usr/local/cargo/bin</code> to the <code>$PATH</code> for future convenience. We install rust-analyzer, rust-src and rustfmt for Zed integration and finally, we install <code>probe-rs</code>.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-dockerfile" data-lang="dockerfile"><span class="line"><span class="cl"><span class="k">FROM</span><span class="w"> </span><span class="s">docker.io/library/rust:latest</span><span class="err">
+</span></span></span><span class="line"><span class="cl"><span class="err">
+</span></span></span><span class="line"><span class="cl"><span class="k">RUN</span> <span class="nb">echo</span> <span class="s1">&#39;export PATH=&#34;/usr/local/cargo/bin:$PATH&#34;&#39;</span> &gt;&gt; /etc/bash.bashrc<span class="err">
+</span></span></span><span class="line"><span class="cl"><span class="err">
+</span></span></span><span class="line"><span class="cl"><span class="k">RUN</span> rustup component add rust-analyzer rust-src rustfmt<span class="err">
+</span></span></span><span class="line"><span class="cl"><span class="err">
+</span></span></span><span class="line"><span class="cl"><span class="k">RUN</span> curl --proto <span class="s1">&#39;=https&#39;</span> --tlsv1.2 -LsSf https://github.com/probe-rs/probe-rs/releases/latest/download/probe-rs-tools-installer.sh <span class="p">|</span> sh<span class="err">
+</span></span></span></code></pre></div><h3 id="composeyaml">compose.yaml</h3>
+<p>Next is a compose file where we define single service. We build the image from previously defined Containerfile and we will map the current directory (project/workspace) to be a /workspace inside the container. We also attach the host USB bus <code>/dev/bus/usb</code> for our container to be able to communicate with the host USB. Alternatively, we could map <code>/dev/ttyACM0</code> but that would mean, we can only start the container if the device is plugged and unplugging it would cause the container to crash. And this is enough. Another alternative would be to map both Debug Probe and/or Pico 2 via <code>device_cgroup_rules</code> for dynamic mapping, but no need.</p>
+<p>We use <code>sleep infinity</code> because we don&rsquo;t want the container to end, to stop it properly, we use <code>SIGKILL</code> and for this example, we use the <code>host</code> network mode. For more advanced setups, we could define a dedicated network, no need for us.</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">services</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">podmantest</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l">podmantest</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">podmantest</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">build</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l">./Containerfile</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l">.</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">./:/workspace</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">/dev/bus/usb:/dev/bus/usb</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="l">sleep infinity</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">stop_signal</span><span class="p">:</span><span class="w"> </span><span class="l">SIGKILL</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">network_mode</span><span class="p">:</span><span class="w"> </span><span class="l">host</span><span class="w">
+</span></span></span></code></pre></div><h3 id="devcontainerjson">devcontainer.json</h3>
+<p>The .devcontainer/devcontainer.json</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">	<span class="nt">&#34;name&#34;</span><span class="p">:</span> <span class="s2">&#34;podmantest&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">	<span class="nt">&#34;dockerComposeFile&#34;</span><span class="p">:</span> <span class="p">[</span>
+</span></span><span class="line"><span class="cl">		<span class="s2">&#34;../compose.yaml&#34;</span>
+</span></span><span class="line"><span class="cl">	<span class="p">],</span>
+</span></span><span class="line"><span class="cl">	<span class="nt">&#34;service&#34;</span><span class="p">:</span> <span class="s2">&#34;podmantest&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">	<span class="nt">&#34;workspaceFolder&#34;</span><span class="p">:</span> <span class="s2">&#34;/workspace&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">	<span class="nt">&#34;features&#34;</span><span class="p">:</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nt">&#34;ghcr.io/devcontainers/features/git:latest&#34;</span><span class="p">:</span> <span class="p">{}</span>
+</span></span><span class="line"><span class="cl">	<span class="p">},</span>
+</span></span><span class="line"><span class="cl">	<span class="nt">&#34;customizations&#34;</span><span class="p">:</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">		<span class="nt">&#34;zed&#34;</span><span class="p">:</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">			<span class="nt">&#34;extensions&#34;</span><span class="p">:</span> <span class="p">[</span><span class="s2">&#34;rust&#34;</span><span class="p">,</span> <span class="s2">&#34;toml&#34;</span><span class="p">,</span> <span class="s2">&#34;dockerfile&#34;</span><span class="p">]</span>
+</span></span><span class="line"><span class="cl">		<span class="p">}</span>
+</span></span><span class="line"><span class="cl">	<span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></div><h2 id="build">Build</h2>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl">podman compose build
+</span></span><span class="line"><span class="cl">&gt;&gt;&gt;&gt; Executing external compose provider <span class="s2">&#34;/usr/bin/podman-compose&#34;</span>. Please see podman-compose<span class="o">(</span>1<span class="o">)</span> <span class="k">for</span> how to disable this message. <span class="o">&lt;&lt;&lt;</span>&lt;
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">STEP 1/5: FROM docker.io/library/rust:latest
+</span></span><span class="line"><span class="cl">Trying to pull docker.io/library/rust:latest...
+</span></span><span class="line"><span class="cl">Getting image <span class="nb">source</span> signatures
+</span></span><span class="line"><span class="cl">Copying blob b0a8c25fcc4a <span class="k">done</span>   <span class="p">|</span> 
+</span></span><span class="line"><span class="cl">Copying blob dd02494ead16 <span class="k">done</span>   <span class="p">|</span> 
+</span></span><span class="line"><span class="cl">Copying blob ea8b1c41ce07 <span class="k">done</span>   <span class="p">|</span> 
+</span></span><span class="line"><span class="cl">Copying blob 698d49b613c7 <span class="k">done</span>   <span class="p">|</span> 
+</span></span><span class="line"><span class="cl">Copying blob b1f6b78086fc <span class="k">done</span>   <span class="p">|</span> 
+</span></span><span class="line"><span class="cl">Copying config 11971d4a00 <span class="k">done</span>   <span class="p">|</span> 
+</span></span><span class="line"><span class="cl">Writing manifest to image destination
+</span></span><span class="line"><span class="cl">STEP 2/5: RUN apt-get update
+</span></span><span class="line"><span class="cl">Hit:1 http://deb.debian.org/debian trixie InRelease
+</span></span><span class="line"><span class="cl">Get:2 http://deb.debian.org/debian trixie-updates InRelease <span class="o">[</span>47.3 kB<span class="o">]</span>
+</span></span><span class="line"><span class="cl">Get:3 http://deb.debian.org/debian-security trixie-security InRelease <span class="o">[</span>43.4 kB<span class="o">]</span>
+</span></span><span class="line"><span class="cl">Get:4 http://deb.debian.org/debian trixie/main amd64 Packages <span class="o">[</span><span class="m">9679</span> kB<span class="o">]</span>
+</span></span><span class="line"><span class="cl">Get:5 http://deb.debian.org/debian trixie-updates/main amd64 Packages <span class="o">[</span><span class="m">1108</span> B<span class="o">]</span>
+</span></span><span class="line"><span class="cl">Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 Packages <span class="o">[</span><span class="m">332</span> kB<span class="o">]</span>
+</span></span><span class="line"><span class="cl">Fetched 10.1 MB in 1s <span class="o">(</span>10.6 MB/s<span class="o">)</span>
+</span></span><span class="line"><span class="cl">Reading package lists...
+</span></span><span class="line"><span class="cl">--&gt; fd0e41b5ad03
+</span></span><span class="line"><span class="cl">STEP 3/5: RUN curl --proto <span class="s1">&#39;=https&#39;</span> --tlsv1.2 -LsSf https://github.com/probe-rs/probe-rs/releases/latest/download/probe-rs-tools-installer.sh <span class="p">|</span> sh
+</span></span><span class="line"><span class="cl">downloading probe-rs-tools 0.32.0 x86_64-unknown-linux-gnu
+</span></span><span class="line"><span class="cl">installing to /usr/local/cargo/bin
+</span></span><span class="line"><span class="cl">  cargo-embed
+</span></span><span class="line"><span class="cl">  cargo-flash
+</span></span><span class="line"><span class="cl">  probe-rs
+</span></span><span class="line"><span class="cl">everything<span class="s1">&#39;s installed!
+</span></span></span><span class="line"><span class="cl"><span class="s1">--&gt; d254bbf62610
+</span></span></span><span class="line"><span class="cl"><span class="s1">STEP 4/5: RUN echo &#39;</span><span class="nb">export</span> <span class="nv">PATH</span><span class="o">=</span><span class="s2">&#34;/usr/local/cargo/bin:</span><span class="nv">$PATH</span><span class="s2">&#34;</span><span class="err">&#39;</span> &gt;&gt; /etc/bash.bashrc
+</span></span><span class="line"><span class="cl">--&gt; 55d28481b052
+</span></span><span class="line"><span class="cl">STEP 5/5: RUN rustup component add rust-analyzer rust-src rustfmt
+</span></span><span class="line"><span class="cl">info: downloading <span class="m">3</span> components
+</span></span><span class="line"><span class="cl">COMMIT podmantest
+</span></span><span class="line"><span class="cl">--&gt; 19ee5a71212f
+</span></span><span class="line"><span class="cl">Successfully tagged localhost/podmantest:latest
+</span></span><span class="line"><span class="cl">19ee5a71212f9a3eeef0708593c718f59e9e01cc7d5cbca8c468f356707aa84e
+</span></span></code></pre></div><h2 id="use">Use</h2>
+<p>It is time to open the project in Zed editor. Once it is opened, there should appear a bubble in bottom right, asking to open in devcontainer</p>
+<p><img src="/image/009/1-open-in-container.png" alt="open the project in container">.</p>
+<p>Once confirmed, it starts building the container (but we just did it manually upfront)</p>
+<p><img src="/image/009/2-creating-dev-container.png" alt="creating dev container">.</p>
+<p>Once it is done, the project is in <code>Restricted Mode</code></p>
+<p><img src="/image/009/3-restricted-mode.png" alt="restricted mode">.</p>
+<p>So the last step is to trust the directory</p>
+<p><img src="/image/009/4-trust.png" alt="trust the directory"></p>
+<p>And we can try if we can reach the Raspberry Pi Debug Probe from the container</p>
+<p><img src="/image/009/5-probe-rs-list.png" alt="probe-rs list">.</p>
+</section>
+       
+      <section>
+        <h3>Tags</h3>
+        <ul class="tags">
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/rust/">Rust</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/probe-rs/">Probe-Rs</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/embassy-rs/">Embassy-Rs</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/podman/">Podman</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/devcontainer/">Devcontainer</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/rapsberry/">Rapsberry</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/pico/">Pico</a>
+          </li>
+          
+          <li>
+            <a class="tag-link" href="https://sukovsky.com/tags/zed/">Zed</a>
+          </li>
+          
+        </ul>
+      </section>
+      
+    </article>
+  </div>
+</main>
+</div>
+    <footer>
+<div id="footer" class="container">
+<div class="grad-divider"></div>
+    <nav>
+        <div>2026  © Jozef Sukovsky. <a target="_blank" href="https://github.com/jozefsukovsky">Github</a>. <a target="_blank" href="https://twitter.com/jozefsukovsky">Twitter</a>. <a target="_blank" href="https://www.linkedin.com/in/jozefsukovsky/">Linkedin</a>. <a target="_blank" href="/index.xml">RSS</a>. </div>
+        <div><a target="_blank" href="https://github.com/jozefsukovsky/hugo-cyberton">Cyberton</a> theme on&nbsp;<a target="_blank" href="https://gohugo.io">Hugo</a>.</div>
+    </nav>
+</div>
+</footer></body>
+</html>

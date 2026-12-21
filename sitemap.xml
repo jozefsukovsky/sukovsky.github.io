@@ -3,10 +3,43 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://sukovsky.com/</loc>
-    <lastmod>2025-04-21T19:00:00+00:00</lastmod>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
   </url><url>
     <loc>https://sukovsky.com/about/</loc>
     <lastmod>2021-12-29T20:45:00+01:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/devcontainer/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/posts/9-developing-for-pico-2-in-zed-using-podman-devcontainer/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/embassy-rs/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/pico/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/podman/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/posts/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/probe-rs/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/rapsberry/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/rust/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://sukovsky.com/tags/zed/</loc>
+    <lastmod>2026-12-21T12:00:00+00:00</lastmod>
   </url><url>
     <loc>https://sukovsky.com/tags/django/</loc>
     <lastmod>2025-04-21T19:00:00+00:00</lastmod>
@@ -18,12 +51,6 @@
     <lastmod>2025-04-21T19:00:00+00:00</lastmod>
   </url><url>
     <loc>https://sukovsky.com/tags/postgres/</loc>
-    <lastmod>2025-04-21T19:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://sukovsky.com/posts/</loc>
-    <lastmod>2025-04-21T19:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://sukovsky.com/tags/</loc>
     <lastmod>2025-04-21T19:00:00+00:00</lastmod>
   </url><url>
     <loc>https://sukovsky.com/tags/authentication/</loc>

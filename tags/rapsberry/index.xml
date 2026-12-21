@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Rapsberry on Jozef Sukovsky</title>
+		<link>https://sukovsky.com/tags/rapsberry/</link>
+		<description>Recent content in Rapsberry on Jozef Sukovsky</description>
+		<generator>Hugo</generator>
+		<language>en</language>
+		
+		
+		
+			<copyright>© Jozef Sukovsky</copyright>
+		
+		
+			<lastBuildDate>Mon, 21 Dec 2026 12:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="https://sukovsky.com/tags/rapsberry/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Developing for Raspberry Pico 2 in Zed using Podman devcontainer</title>
+				<link>https://sukovsky.com/posts/9-developing-for-pico-2-in-zed-using-podman-devcontainer/</link>
+				<pubDate>Mon, 21 Dec 2026 12:00:00 +0000</pubDate>
+				<guid>https://sukovsky.com/posts/9-developing-for-pico-2-in-zed-using-podman-devcontainer/</guid>
+				<description>&lt;h2 id=&#34;intro&#34;&gt;Intro&lt;/h2&gt;&#xA;&lt;p&gt;This is a short article about using Podman driven devcontainer to write embassy-rs apps for Raspberry Pico 2. The motivation behind is a bit bitter taste of all the supply-chain attacks happening in recent months. No rocket science is involved and it was easier than I expected.&lt;/p&gt;&#xA;&lt;p&gt;At the end, we will have a rootless Podman container being used as a devcontainer in Zed editor and accessible Raspberry Pi Debug Probe inside the container itself.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

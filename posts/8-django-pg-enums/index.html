@@ -117,103 +117,103 @@ column in the database and we see the easily rendered select boxes. It works for
 <p>For the rest of this text, we will not take into account differences between charfields/varchars/text fields, just for simplicity. That&rsquo;s more a DBA topic.</p>
 <p>A Django project is usually a homogenous environment, where the Django deployment operates on top of its database. But in real world, we might have multiple independent apps accessing the same database. Now imagine, we used the <code>IntegerChoices</code>, our database would look like</p>
 <table>
-  <thead>
-      <tr>
-          <th>id</th>
-          <th>&hellip;</th>
-          <th>request_type</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>1</td>
-          <td>150</td>
-          <td>0</td>
-      </tr>
-      <tr>
-          <td>2</td>
-          <td>175</td>
-          <td>1</td>
-      </tr>
-      <tr>
-          <td>3</td>
-          <td>175</td>
-          <td>2</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>id</th>
+					<th>&hellip;</th>
+					<th>request_type</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>1</td>
+					<td>150</td>
+					<td>0</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>175</td>
+					<td>1</td>
+			</tr>
+			<tr>
+					<td>3</td>
+					<td>175</td>
+					<td>2</td>
+			</tr>
+	</tbody>
 </table>
 <p>On the other end, we would need to manage the number enumeration again, because we don&rsquo;t want to work with values 0, 1, 2 hardcoded all over the place. Suddenly, we have to manage two different choice approaches. And especially, without Django, we have no real constraints on the column, so we could write there value 123 which the application would accept while it was not meant to be valid (if we assume Django was the source of truth). And having multiple apps most likely means having multiple devs working with the data. Having to maintain this context across different applications.</p>
 <p>It is a bit easier with the strings like:</p>
 <table>
-  <thead>
-      <tr>
-          <th>id</th>
-          <th>&hellip;</th>
-          <th>request_type</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>1</td>
-          <td>150</td>
-          <td>GET</td>
-      </tr>
-      <tr>
-          <td>2</td>
-          <td>175</td>
-          <td>POST</td>
-      </tr>
-      <tr>
-          <td>3</td>
-          <td>175</td>
-          <td>DELETE</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>id</th>
+					<th>&hellip;</th>
+					<th>request_type</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>1</td>
+					<td>150</td>
+					<td>GET</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>175</td>
+					<td>POST</td>
+			</tr>
+			<tr>
+					<td>3</td>
+					<td>175</td>
+					<td>DELETE</td>
+			</tr>
+	</tbody>
 </table>
 <p>Because it is human-readable. We however repeat a lot of text and have a low cardinality column (dang, really wanted to avoid this). Anyways, it is still vulnerable to human error, because even though Django can manage the input constraints, from DBA point of view, it is just a text column and we can write there anything. So we could end up like</p>
 <table>
-  <thead>
-      <tr>
-          <th>id</th>
-          <th>&hellip;</th>
-          <th>request_type</th>
-      </tr>
-  </thead>
-  <tbody>
-      <tr>
-          <td>1</td>
-          <td>150</td>
-          <td>GET</td>
-      </tr>
-      <tr>
-          <td>2</td>
-          <td>175</td>
-          <td>POST</td>
-      </tr>
-      <tr>
-          <td>3</td>
-          <td>175</td>
-          <td>DELETE</td>
-      </tr>
-      <tr>
-          <td>4</td>
-          <td>150</td>
-          <td>~o_l</td>
-      </tr>
-  </tbody>
+	<thead>
+			<tr>
+					<th>id</th>
+					<th>&hellip;</th>
+					<th>request_type</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>1</td>
+					<td>150</td>
+					<td>GET</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>175</td>
+					<td>POST</td>
+			</tr>
+			<tr>
+					<td>3</td>
+					<td>175</td>
+					<td>DELETE</td>
+			</tr>
+			<tr>
+					<td>4</td>
+					<td>150</td>
+					<td>~o_l</td>
+			</tr>
+	</tbody>
 </table>
 <p>This is, where native database enums can save us (<code>CHECK</code> constraint would do as well, for completeness).</p>
 <h2 id="postgres-enums">Postgres enums</h2>
 <p>Postgres <a href="https://www.postgresql.org/docs/current/datatype-enum.html">Enumerated Types</a> or <code>enums</code> are native types, which we can define like</p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-sql" data-lang="sql"><span class="line"><span class="cl"><span class="k">CREATE</span><span class="w"> </span><span class="k">TYPE</span><span class="w"> </span><span class="n">request_type</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ENUM</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;GET&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;POST&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;DELETE&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;PUT&#39;</span><span class="p">)</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="c1">-- and then we use it like
-</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">service_request</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="c1">-- and then we use it like
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="k">CREATE</span><span class="w"> </span><span class="k">TABLE</span><span class="w"> </span><span class="n">service_request</span><span class="w"> </span><span class="p">(</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">id</span><span class="w"> </span><span class="nb">SERIAL</span><span class="w"> </span><span class="k">PRIMARY</span><span class="w"> </span><span class="k">KEY</span><span class="p">,</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="p">...</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="n">request_type</span><span class="w"> </span><span class="n">request_type</span><span class="w"> </span><span class="k">DEFAULT</span><span class="w"> </span><span class="s1">&#39;GET&#39;</span><span class="p">::</span><span class="n">request_type</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w"></span><span class="p">);</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">);</span><span class="w">
 </span></span></span></code></pre></div><p>Alright, this seems easy. But we suddenly manage the enum from outside the Django migrations. And we don&rsquo;t know, how to use this column in Django models yet.</p>
 <p>Without complex workarounds, migratins enums is not straightforward, we will begin with a manual migration.</p>
 <h3 id="sample-project">Sample project</h3>
